@@ -48,4 +48,26 @@ public class LoginTest {
             assertEquals("Products", page.locator(".title").textContent());
         }
     }
+    @Test
+    void lockedOutUserSeesErrorMessage() {
+        try (Playwright playwright = Playwright.create()) {
+            Browser browser = playwright.chromium().launch(
+                    new BrowserType.LaunchOptions().setHeadless(false).setSlowMo(500));
+            Page page = browser.newPage();
+
+            // Steps: open the site and try to log in as the locked-out user
+            page.navigate("https://www.saucedemo.com");
+            page.fill("#user-name", "locked_out_user");
+            page.fill("#password", "secret_sauce");
+            page.click("#login-button");
+
+            // Expected result 1: we are NOT taken to the Products page
+            assertFalse(page.url().contains("inventory.html"));
+
+            // Expected result 2: an error message is shown and mentions "locked out"
+            // [data-test="error"] is a CSS selector for an element with that attribute
+            String error = page.locator("[data-test='error']").textContent();
+            assertTrue(error.contains("locked out"));
+        }
+    }
 }
