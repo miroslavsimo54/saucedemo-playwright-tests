@@ -12,6 +12,7 @@ public class LoginTest {
     // Created fresh for every test, so tests don't affect each other
     BrowserContext context;
     Page page;
+    LoginPage loginPage;
 
     @BeforeAll  // runs once, before the first test
     static void launchBrowser() {
@@ -30,7 +31,8 @@ public class LoginTest {
     void openLoginPage() {
         context = browser.newContext();
         page = context.newPage();
-        page.navigate("https://www.saucedemo.com/");
+        loginPage = new LoginPage(page);
+        loginPage.open();
     }
 
     @AfterEach  // runs after EACH test: close that profile
@@ -40,9 +42,7 @@ public class LoginTest {
 
     @Test
     void validLoginShowsProductsPage() {
-        page.fill("#user-name", "standard_user");
-        page.fill("#password", "secret_sauce");
-        page.click("#login-button");
+        loginPage.loginAs("standard_user", "secret_sauce");
 
         assertTrue(page.url().contains("inventory.html"));
         assertEquals("Products", page.locator(".title").textContent());
@@ -50,9 +50,7 @@ public class LoginTest {
 
     @Test
     void lockedOutUserSeesErrorMessage() {
-        page.fill("#user-name", "locked_out_user");
-        page.fill("#password", "secret_sauce");
-        page.click("#login-button");
+        loginPage.loginAs("locked_out_user","secret_sauce");
 
         assertFalse(page.url().contains("inventory.html"));
         assertTrue(page.locator("[data-test='error']").textContent().contains("locked out"));
@@ -60,9 +58,7 @@ public class LoginTest {
 
     @Test
     void wrongPasswordShowsError() {
-        page.locator("[data-test=\"username\"]").fill("standard_user");
-        page.locator("[data-test=\"password\"]").fill("wrong_pass");
-        page.locator("[data-test=\"login-button\"]").click();
+        loginPage.loginAs("standard_user","wrong_password");
 
         assertThat(page.locator("[data-test=\"error\"]"))
                 .containsText("do not match any user");
