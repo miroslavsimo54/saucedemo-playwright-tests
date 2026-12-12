@@ -3,6 +3,7 @@ import com.microsoft.playwright.*;
 // @Test marks a method as a test that JUnit can run
 import org.junit.jupiter.api.Test;
 // assertTrue / assertEquals are the "expected result" checks
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class LoginTest {
@@ -68,6 +69,23 @@ public class LoginTest {
             // [data-test="error"] is a CSS selector for an element with that attribute
             String error = page.locator("[data-test='error']").textContent();
             assertTrue(error.contains("locked out"));
+        }
+    }
+    @Test
+    void standardUserEntersWrongPassword() {
+        try (Playwright playwright = Playwright.create()) {
+            Browser browser = playwright.chromium().launch(new BrowserType.LaunchOptions()
+                    .setHeadless(false));
+            BrowserContext context = browser.newContext();
+            Page page = context.newPage();
+            page.navigate("https://www.saucedemo.com/");
+            page.locator("[data-test=\"username\"]").click();
+            page.locator("[data-test=\"username\"]").fill("standard_user");
+            page.locator("[data-test=\"password\"]").click();
+            page.locator("[data-test=\"password\"]").fill("wrong_pass");
+            page.locator("[data-test=\"login-button\"]").click();
+            page.locator("[data-test=\"error\"]").click();
+            assertThat(page.locator("[data-test=\"error\"]")).containsText("Epic sadface: Username and password do not match any user in this service");
         }
     }
 }
