@@ -13,6 +13,7 @@ public class LoginTest {
     BrowserContext context;
     Page page;
     LoginPage loginPage;
+    ProductsPage productPage;
 
     @BeforeAll  // runs once, before the first test
     static void launchBrowser() {
@@ -44,8 +45,9 @@ public class LoginTest {
     void validLoginShowsProductsPage() {
         loginPage.loginAs("standard_user", "secret_sauce");
 
-        assertTrue(page.url().contains("inventory.html"));
-        assertEquals("Products", page.locator(".title").textContent());
+        ProductsPage productPage = new ProductsPage(page);
+        assertTrue(productPage.isOpen());
+        assertEquals("Products" , productPage.title());
     }
 
     @Test
@@ -62,5 +64,13 @@ public class LoginTest {
 
         assertThat(page.locator("[data-test=\"error\"]"))
                 .containsText("do not match any user");
+    }
+
+    @Test
+    void productsPageListsSixProducts() {
+        loginPage.loginAs("standard_user", "secret_sauce");
+        ProductsPage productPage = new ProductsPage(page);
+
+        assertEquals(6, productPage.productCount());
     }
 }
