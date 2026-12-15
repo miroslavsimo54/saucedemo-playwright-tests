@@ -1,5 +1,11 @@
 import com.microsoft.playwright.*;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.util.regex.Pattern;
+
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -72,5 +78,28 @@ public class LoginTest {
         ProductsPage productPage = new ProductsPage(page);
 
         assertEquals(6, productPage.productCount());
+    }
+
+    @ParameterizedTest(name = "{0} can log in")
+    @ValueSource(strings = {
+            "standard_user", "problem_user", "performance_glitch_user",
+            "error_user", "visual_user"
+    })
+    void usersWhoCanLogInReachTheProductsPage(String username) {
+        loginPage.loginAs(username, "secret_sauce");
+
+        assertThat(page).hasURL(Pattern.compile(".*inventory\\.html"));
+    }
+
+    @ParameterizedTest(name = "{0} gets error: {2}")
+    @CsvSource({
+            "locked_out_user, secret_sauce, locked out",
+            "standard_user, wrong_pass, do not match any user",
+            "unknown_user, secret_sauce, do not match any user"
+    })
+    void blockedLoginsShowAnError(String username, String password, String expectedErrorPart) {
+        loginPage.loginAs(username, password);
+
+        assertTrue(loginPage.errorMessage().contains(expectedErrorPart));
     }
 }
