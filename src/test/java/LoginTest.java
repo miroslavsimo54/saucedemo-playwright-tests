@@ -1,6 +1,7 @@
 import com.microsoft.playwright.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvFileSource;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -19,7 +20,6 @@ public class LoginTest {
     BrowserContext context;
     Page page;
     LoginPage loginPage;
-    ProductsPage productPage;
 
     @BeforeAll  // runs once, before the first test
     static void launchBrowser() {
@@ -78,6 +78,18 @@ public class LoginTest {
         ProductsPage productPage = new ProductsPage(page);
 
         assertEquals(6, productPage.productCount());
+    }
+
+    @ParameterizedTest
+    @CsvFileSource(resources = "/expected-product-images.csv",
+                   numLinesToSkip = 1)
+    void printProductImagePaths(String expectedAlt, String expectedSrc) {
+        loginPage.loginAs("standard_user", "secret_sauce");
+        ProductsPage productPage = new ProductsPage(page);
+
+        String actualSrc = productPage.productImagePaths().get(expectedAlt);
+        assertEquals(expectedSrc, actualSrc);
+        assertEquals(6, productPage.productImagePaths().size());
     }
 
     @ParameterizedTest(name = "{0} can log in")

@@ -7,8 +7,17 @@ public class CartPage {
     public CartPage(Page page) {
         this.page = page;
     }
+    public void open() {
+        page.navigate("https://www.saucedemo.com/cart.html");
+    }
 
-    public int countProductsInCart() {return 0;}
+    public int countProductsInCart() {
+        return page.locator("[data-test='shopping-cart-badge']").count();
+    }
+
+    public boolean isCartOpen() {
+        return page.url().contains("cart.html");
+    }
 
 
 
